@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>RIVO — Healthcare Management Platform</title>
+<meta name="description" content="RIVO is a modular healthcare management platform connecting clinical, administrative, financial and operational workflows for modern healthcare organizations.">
+<link rel="icon" type="image/png" href="assets/rivo-app-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:#F7F9F9;color:#0A1628;font-family:'Instrument Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#0B7C78;text-decoration:none}
+a:hover{color:#0A1628}
+:focus-visible{outline:2px solid #0E9F9A;outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+
+<div style="min-height:100vh;background:#F7F9F9;overflow-x:clip">
+
+<a href="#main" style="position:absolute;left:-9999px;top:8px;background:#0A1628;color:#fff;padding:10px 16px;border-radius:8px;z-index:100" style-focus="left:8px">{{ t.skip }}</a>
+
+<!-- NAV -->
+<header style="position:sticky;top:0;z-index:50;background:rgba(247,249,249,0.86);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid #E3E8EC">
+  <nav aria-label="Primary" style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,4vw,40px);height:68px;display:flex;align-items:center;justify-content:space-between;gap:24px">
+    <a href="#top" aria-label="RIVO home" style="display:flex;align-items:center;gap:10px;color:#0A1628">
+      <img src="assets/rivo-mark.png" alt="" width="29" height="34" style="display:block;height:34px;width:auto">
+      <span style="font-weight:600;font-size:21px;letter-spacing:0.04em;color:#0D2B52">RIVO</span>
+    </a>
+    <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;align-items:center;gap:4px">
+        <sc-for list="{{ t.nav.links }}" as="l" hint-placeholder-count="5">
+          <a href="{{ l.href }}" style="padding:8px 14px;border-radius:999px;font-size:15px;font-weight:500;color:#2B3A4C;transition:background .15s" style-hover="background:#E9EFF1;color:#0A1628">{{ l.label }}</a>
+        </sc-for>
+      </div>
+    </sc-if>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div role="group" aria-label="{{ t.langLabel }}" style="display:flex;padding:3px;border:1px solid #DCE3E8;border-radius:999px;background:#fff">
+        <button type="button" onClick="{{ setEn }}" aria-pressed="{{ isEn }}" style="border:0;cursor:pointer;font:500 12px 'JetBrains Mono',monospace;padding:6px 9px;border-radius:999px;background:{{ enBg }};color:{{ enFg }}">EN</button>
+        <button type="button" onClick="{{ setFr }}" aria-pressed="{{ isFr }}" style="border:0;cursor:pointer;font:500 12px 'JetBrains Mono',monospace;padding:6px 9px;border-radius:999px;background:{{ frBg }};color:{{ frFg }}">FR</button>
+      </div>
+      <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+        <a href="https://project.rivo.mg" style="font-size:15px;font-weight:500;color:#0A1628;padding:10px 12px" style-hover="color:#0B7C78">{{ t.nav.open }}</a>
+        <a href="{{ demoHref }}" style="display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:999px;background:#0A1628;color:#fff;font-size:15px;font-weight:500;transition:background .15s" style-hover="background:#16305A;color:#fff">{{ t.nav.demo }}</a>
+      </sc-if>
+      <sc-if value="{{ narrow }}" hint-placeholder-val="{{ false }}">
+        <button type="button" onClick="{{ toggleMenu }}" aria-expanded="{{ menuOpen }}" aria-controls="mobile-menu" aria-label="{{ menuLabel }}" style="width:44px;height:44px;border-radius:12px;border:1px solid #DCE3E8;background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px">
+          <span style="width:18px;height:2px;background:#0A1628;border-radius:2px"></span>
+          <span style="width:18px;height:2px;background:#0A1628;border-radius:2px"></span>
+          <span style="width:18px;height:2px;background:#0A1628;border-radius:2px"></span>
+        </button>
+      </sc-if>
+    </div>
+  </nav>
+  <sc-if value="{{ showMobileMenu }}" hint-placeholder-val="{{ false }}">
+    <div id="mobile-menu" style="border-top:1px solid #E3E8EC;background:#F7F9F9;padding:12px clamp(20px,4vw,40px) 24px;display:flex;flex-direction:column;gap:4px">
+      <sc-for list="{{ t.nav.links }}" as="l" hint-placeholder-count="5">
+        <a href="{{ l.href }}" onClick="{{ closeMenu }}" style="display:flex;align-items:center;min-height:52px;padding:0 4px;font-size:20px;font-weight:500;color:#0A1628;border-bottom:1px solid #E3E8EC">{{ l.label }}</a>
+      </sc-for>
+      <div style="display:grid;gap:10px;margin-top:16px">
+        <a href="{{ demoHref }}" style="display:flex;align-items:center;justify-content:center;height:52px;border-radius:999px;background:#0A1628;color:#fff;font-size:16px;font-weight:500">{{ t.nav.demo }}</a>
+        <a href="https://project.rivo.mg" style="display:flex;align-items:center;justify-content:center;height:52px;border-radius:999px;border:1px solid #CFD8DE;background:#fff;color:#0A1628;font-size:16px;font-weight:500">{{ t.nav.open }} →</a>
+      </div>
+    </div>
+  </sc-if>
+</header>
+
+<main id="main">
+
+<!-- HERO -->
+<section id="top" style="position:relative;background:radial-gradient(1100px 520px at 50% -10%, #DDF1EE 0%, rgba(247,249,249,0) 70%), #F7F9F9;padding:clamp(56px,9vw,112px) 0 0">
+  <div style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,4vw,40px);display:flex;flex-direction:column;align-items:center;text-align:center">
+    <h1 style="margin:0;max-width:15ch;font-size:clamp(40px,7.2vw,84px);line-height:1.02;letter-spacing:-0.045em;font-weight:600;color:#0A1628;text-wrap:balance">{{ t.hero.title }}</h1>
+    <p style="margin:24px 0 0;max-width:620px;font-size:clamp(17px,1.6vw,20px);line-height:1.55;color:#4A5869;text-wrap:pretty">{{ t.hero.sub }}</p>
+    <div style="margin-top:36px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px">
+      <a href="{{ demoHref }}" style="display:inline-flex;align-items:center;height:52px;padding:0 26px;border-radius:999px;background:#0A1628;color:#fff;font-size:16px;font-weight:500;box-shadow:0 8px 24px -10px rgba(10,22,40,.5);transition:background .15s,transform .15s" style-hover="background:#16305A;color:#fff;transform:translateY(-1px)">{{ t.hero.cta1 }}</a>
+      <a href="#product" style="display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 24px;border-radius:999px;background:#fff;border:1px solid #D2DBE1;color:#0A1628;font-size:16px;font-weight:500;transition:border-color .15s" style-hover="border-color:#0A1628;color:#0A1628">{{ t.hero.cta2 }} <span aria-hidden="true">↓</span></a>
+    </div>
+    <p style="margin:22px 0 0;font-size:14px;color:#5B6878">{{ t.hero.already }} <a href="https://project.rivo.mg" style="font-weight:600;color:#0B7C78" style-hover="color:#0A1628">{{ t.hero.open }} →</a></p>
+  </div>
+
+  <!-- hero product frame -->
+  <div style="max-width:1240px;margin:clamp(48px,7vw,80px) auto 0;padding:0 clamp(12px,3vw,40px)">
+    <div role="img" aria-label="{{ t.alt.dashboard }}" style="border-radius:20px 20px 0 0;background:#fff;border:1px solid #DCE3E8;border-bottom:0;box-shadow:0 40px 80px -40px rgba(10,22,40,.35),0 0 0 8px rgba(255,255,255,.6);overflow:hidden">
+      <div style="height:42px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid #EDF1F3;background:#FAFBFB">
+        <span style="width:10px;height:10px;border-radius:50%;background:#E3E8EC"></span><span style="width:10px;height:10px;border-radius:50%;background:#E3E8EC"></span><span style="width:10px;height:10px;border-radius:50%;background:#E3E8EC"></span>
+        <span style="margin-left:16px;flex:0 1 320px;height:24px;border-radius:7px;background:#F0F3F5;font:12px 'JetBrains Mono',monospace;color:#6B7785;display:flex;align-items:center;padding:0 10px">project.rivo.mg/dashboard</span>
+      </div>
+      <div style="min-width:1160px;display:grid;grid-template-columns:212px 1fr;font-size:13px;color:#0A1628;text-align:left">
+        <div style="background:#0B1D33;padding:18px 14px;display:flex;flex-direction:column;gap:2px;min-height:560px">
+          <div style="display:flex;align-items:center;gap:8px;padding:0 8px 16px"><img src="assets/rivo-app-icon.png" alt="" width="24" height="24" style="display:block;width:24px;height:24px;border-radius:6px"><span style="color:#fff;font-weight:700;letter-spacing:.06em">RIVO</span></div>
+          <div style="margin:0 0 14px;padding:9px 10px;border-radius:9px;background:rgba(255,255,255,.07);color:#C9D6E2;font-size:12px;display:flex;justify-content:space-between"><span>Central Clinic</span><span style="color:#6E8299">▾</span></div>
+          <div style="padding:8px 10px;border-radius:8px;background:rgba(94,214,207,.14);color:#fff;display:flex;align-items:center;gap:10px"><span style="width:6px;height:6px;border-radius:2px;background:#5ED6CF"></span>Dashboard</div>
+          <sc-for list="{{ mock.side }}" as="s" hint-placeholder-count="9">
+            <div style="padding:8px 10px;border-radius:8px;color:#9FB0C2;display:flex;align-items:center;gap:10px"><span style="width:6px;height:6px;border-radius:2px;background:#3A4F68"></span>{{ s }}</div>
+          </sc-for>
+        </div>
+        <div style="background:#F6F8F9;padding:22px 24px;display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><div style="font-size:18px;font-weight:600;letter-spacing:-.01em">Operations overview</div><div style="color:#6B7785;margin-top:2px">Today · All departments</div></div>
+            <div style="display:flex;gap:8px"><span style="padding:7px 12px;border-radius:8px;background:#fff;border:1px solid #E3E8EC;color:#4A5869">Today ▾</span><span style="padding:7px 12px;border-radius:8px;background:#0A1628;color:#fff">+ New patient</span></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+            <sc-for list="{{ mock.kpis }}" as="k" hint-placeholder-count="4">
+              <div style="background:#fff;border:1px solid #E6EBEE;border-radius:12px;padding:14px 16px">
+                <div style="color:#6B7785;font-size:12px">{{ k.label }}</div>
+                <div style="font-size:24px;font-weight:600;letter-spacing:-.02em;margin-top:6px">{{ k.value }}</div>
+                <div style="color:#0B7C78;font-size:12px;margin-top:4px">{{ k.note }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:12px">
+            <div style="background:#fff;border:1px solid #E6EBEE;border-radius:12px;padding:16px">
+              <div style="display:flex;justify-content:space-between"><span style="font-weight:600">Patient flow by hour</span><span style="color:#6B7785;font-size:12px">07:00 – 18:00</span></div>
+              <div style="height:150px;margin-top:14px;display:flex;align-items:flex-end;gap:8px;border-bottom:1px solid #EDF1F3">
+                <sc-for list="{{ mock.bars }}" as="b" hint-placeholder-count="12">
+                  <div style="flex:1;height:{{ b.h }};border-radius:5px 5px 0 0;background:{{ b.c }}"></div>
+                </sc-for>
+              </div>
+            </div>
+            <div style="background:#fff;border:1px solid #E6EBEE;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+              <span style="font-weight:600">Bed occupancy</span>
+              <sc-for list="{{ mock.wards }}" as="w" hint-placeholder-count="4">
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;color:#4A5869"><span>{{ w.name }}</span><span>{{ w.v }}</span></div>
+                  <div style="height:6px;border-radius:6px;background:#EDF1F3;margin-top:6px"><div style="height:6px;border-radius:6px;background:#0E9F9A;width:{{ w.v }}"></div></div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="background:#fff;border:1px solid #E6EBEE;border-radius:12px;padding:6px 16px 8px">
+            <div style="display:grid;grid-template-columns:1.6fr .8fr 1.2fr 1fr;padding:10px 0;color:#6B7785;font-size:12px;border-bottom:1px solid #EDF1F3"><span>Reception queue</span><span>Ticket</span><span>Service</span><span>Status</span></div>
+            <sc-for list="{{ mock.queue }}" as="q" hint-placeholder-count="3">
+              <div style="display:grid;grid-template-columns:1.6fr .8fr 1.2fr 1fr;padding:11px 0;align-items:center;border-bottom:1px solid #F2F5F6">
+                <span style="font-weight:500">{{ q.name }}</span><span style="font-family:'JetBrains Mono',monospace;color:#4A5869">{{ q.ticket }}</span><span style="color:#4A5869">{{ q.service }}</span>
+                <span><span style="padding:3px 9px;border-radius:999px;font-size:12px;background:{{ q.bg }};color:{{ q.fg }}">{{ q.status }}</span></span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OVERVIEW -->
+<section id="product" aria-labelledby="ov-h" style="background:#fff;border-top:1px solid #E3E8EC;padding:clamp(72px,10vw,128px) 0">
+  <div style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,4vw,40px)">
+    <p style="margin:0;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#0B7C78">{{ t.ov.label }}</p>
+    <h2 id="ov-h" style="margin:18px 0 0;max-width:900px;font-size:clamp(26px,3.4vw,40px);line-height:1.22;letter-spacing:-0.025em;font-weight:500;color:#0A1628;text-wrap:pretty">{{ t.ov.lead }} <span style="color:#7A8796">{{ t.ov.rest }}</span></h2>
+    <div style="margin-top:56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));border-top:1px solid #E3E8EC">
+      <sc-for list="{{ t.ov.pillars }}" as="p" hint-placeholder-count="4">
+        <div style="padding:24px 24px 0 0">
+          <div style="font:500 12px 'JetBrains Mono',monospace;color:#8A96A3">{{ p.n }}</div>
+          <div style="margin-top:12px;font-size:19px;font-weight:600;letter-spacing:-.01em">{{ p.title }}</div>
+          <div style="margin-top:6px;font-size:15px;line-height:1.5;color:#5B6878">{{ p.text }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<!-- CAPABILITIES -->
+<section id="solutions" aria-labelledby="cap-h" style="padding:clamp(72px,10vw,128px) 0">
+  <div style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,4vw,40px)">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px">
+      <div>
+        <p style="margin:0;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#0B7C78">{{ t.cap.label }}</p>
+        <h2 id="cap-h" style="margin:16px 0 0;max-width:16ch;font-size:clamp(32px,4.6vw,54px);line-height:1.05;letter-spacing:-0.035em;font-weight:600;text-wrap:balance">{{ t.cap.title }}</h2>
+      </div>
+      <p style="margin:0;max-width:380px;font-size:17px;line-height:1.6;color:#4A5869">{{ t.cap.sub }}</p>
+    </div>
+    <div style="margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px">
+      <sc-for list="{{ t.cap.cards }}" as="c" hint-placeholder-count="5">
+        <article style="background:#fff;border:1px solid #E3E8EC;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px;transition:transform .2s,box-shadow .2s,border-color .2s" style-hover="transform:translateY(-3px);box-shadow:0 18px 40px -24px rgba(10,22,40,.3);border-color:#C9E4E1">
+          <span style="width:32px;height:32px;border-radius:9px;background:#E4F4F2;color:#0B6E6A;display:grid;place-items:center;font:500 13px 'JetBrains Mono',monospace">{{ c.n }}</span>
+          <div>
+            <h3 style="margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em">{{ c.title }}</h3>
+            <p style="margin:6px 0 0;font-size:14px;line-height:1.5;color:#5B6878">{{ c.text }}</p>
+          </div>
+        </article>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<!-- SHOWCASE -->
+<section aria-labelledby="sc-h" style="background:#fff;border-top:1px solid #E3E8EC;border-bottom:1px solid #E3E8EC;padding:clamp(72px,10vw,128px) 0">
+  <div style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,4vw,40px);display:flex;flex-direction:column;gap:clamp(72px,9vw,120px)">
+    <div style="text-align:center;display:flex;flex-direction:column;align-items:center">
+      <p style="margin:0;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#0B7C78">{{ t.sc.label }}</p>
+      <h2 id="sc-h" style="margin:16px 0 0;max-width:18ch;font-size:clamp(32px,4.6vw,54px);line-height:1.05;letter-spacing:-0.035em;font-weight:600;text-wrap:balance">{{ t.sc.title }}</h2>
+    </div>
+
+    <!-- row 1 clinical -->
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:clamp(36px,6vw,80px)">
+      <div style="flex:1 1 360px;min-width:0">
+        <p style="margin:0;font-size:14px;font-weight:600;color:#0B7C78">{{ t.sc.r1.kicker }}</p>
+        <h3 style="margin:12px 0 0;font-size:clamp(28px,3.4vw,40px);line-height:1.1;letter-spacing:-0.03em;font-weight:600;text-wrap:balance">{{ t.sc.r1.title }}</h3>
+        <p style="margin:16px 0 0;font-size:17px;line-height:1.6;color:#4A5869;max-width:460px">{{ t.sc.r1.body }}</p>
+        <ul style="margin:24px 0 0;padding:0;list-style:none;display:grid;gap:12px">
+          <sc-for list="{{ t.sc.r1.points }}" as="pt" hint-placeholder-count="3"><li style="display:flex;gap:12px;align-items:baseline;font-size:16px;color:#0A1628"><span style="flex:none;width:7px;height:7px;border-radius:50%;background:#0E9F9A;transform:translateY(-2px)"></span>{{ pt }}</li></sc-for>
+        </ul>
+      </div>
+      <div style="flex:1.3 1 440px;min-width:0;border-radius:24px;background:linear-gradient(160deg,#E6F4F2,#F3F6F7);padding:clamp(16px,3vw,36px);overflow:hidden">
+        <div role="img" aria-label="{{ t.alt.patient }}" style="background:#fff;border:1px solid #DCE3E8;border-radius:14px;box-shadow:0 24px 48px -28px rgba(10,22,40,.35);overflow:hidden;font-size:13px">
+          <div style="min-width:600px;padding:18px 20px;display:flex;align-items:center;gap:14px;border-bottom:1px solid #EDF1F3">
+            <span style="width:42px;height:42px;border-radius:50%;background:#0B1D33;color:#5ED6CF;display:grid;place-items:center;font-weight:600">HR</span>
+            <div style="flex:1"><div style="font-size:16px;font-weight:600">Hery Rakotomalala</div><div style="color:#6B7785;font-family:'JetBrains Mono',monospace;font-size:12px;margin-top:2px">PT-24-08817 · 42 y · M</div></div>
+            <span style="padding:4px 10px;border-radius:999px;background:#E4F4F2;color:#0B6E6A;font-size:12px">In consultation</span>
+          </div>
+          <div style="min-width:600px;display:flex;gap:4px;padding:10px 16px;border-bottom:1px solid #EDF1F3;color:#6B7785">
+            <span style="padding:6px 10px;border-radius:7px;background:#0A1628;color:#fff">Timeline</span><span style="padding:6px 10px">Consultations</span><span style="padding:6px 10px">Prescriptions</span><span style="padding:6px 10px">Lab results</span><span style="padding:6px 10px">Billing</span>
+          </div>
+          <div style="min-width:600px;padding:8px 20px 18px">
+            <sc-for list="{{ mock.timeline }}" as="e" hint-placeholder-count="5">
+              <div style="display:grid;grid-template-columns:52px 18px 1fr;gap:10px;align-items:start;padding:10px 0">
+                <span style="font-family:'JetBrains Mono',monospace;color:#6B7785;font-size:12px;padding-top:1px">{{ e.time }}</span>
+                <span style="width:10px;height:10px;border-radius:50%;margin-top:4px;background:{{ e.c }};box-shadow:0 0 0 4px #F0F4F5"></span>
+                <div><div style="font-weight:500">{{ e.title }}</div><div style="color:#6B7785;margin-top:2px">{{ e.meta }}</div></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- row 2 finance (reversed) -->
+    <div id="finance" style="display:flex;flex-wrap:wrap;flex-direction:row-reverse;align-items:center;gap:clamp(36px,6vw,80px)">
+      <div style="flex:1 1 360px;min-width:0">
+        <p style="margin:0;font-size:14px;font-weight:600;color:#0B7C78">{{ t.sc.r2.kicker }}</p>
+        <h3 style="margin:12px 0 0;font-size:clamp(28px,3.4vw,40px);line-height:1.1;letter-spacing:-0.03em;font-weight:600;text-wrap:balance">{{ t.sc.r2.title }}</h3>
+        <p style="margin:16px 0 0;font-size:17px;line-height:1.6;color:#4A5869;max-width:460px">{{ t.sc.r2.body }}</p>
+        <ul style="margin:24px 0 0;padding:0;list-style:none;display:grid;gap:12px">
+          <sc-for list="{{ t.sc.r2.points }}" as="pt" hint-placeholder-count="3"><li style="display:flex;gap:12px;align-items:baseline;font-size:16px;color:#0A1628"><span style="flex:none;width:7px;height:7px;border-radius:50%;background:#0E9F9A;transform:translateY(-2px)"></span>{{ pt }}</li></sc-for>
+        </ul>
+      </div>
+      <div style="flex:1.3 1 440px;min-width:0;border-radius:24px;background:#0B1D33;padding:clamp(16px,3vw,36px);overflow:hidden">
+        <div role="img" aria-label="{{ t.alt.finance }}" style="background:#fff;border-radius:14px;overflow:hidden;font-size:13px">
+          <div style="min-width:600px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #EDF1F3"><span style="font-size:16px;font-weight:600">Finance · This month</span><span style="padding:6px 10px;border-radius:7px;border:1px solid #E3E8EC;color:#4A5869">All facilities ▾</span></div>
+          <div style="min-width:600px;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#EDF1F3;border-bottom:1px solid #EDF1F3">
+            <sc-for list="{{ mock.fin }}" as="f" hint-placeholder-count="3"><div style="background:#fff;padding:14px 20px"><div style="color:#6B7785;font-size:12px">{{ f.label }}</div><div style="font-size:20px;font-weight:600;margin-top:4px;letter-spacing:-.02em">{{ f.value }}</div></div></sc-for>
+          </div>
+          <div style="min-width:600px;padding:16px 20px 20px;display:grid;gap:12px">
+            <span style="font-weight:600">Revenue by service</span>
+            <sc-for list="{{ mock.services }}" as="s" hint-placeholder-count="5">
+              <div style="display:grid;grid-template-columns:110px 1fr 90px;gap:12px;align-items:center">
+                <span style="color:#4A5869">{{ s.label }}</span>
+                <div style="height:10px;border-radius:5px;background:#EEF2F4"><div style="height:10px;border-radius:5px;background:#0B1D33;width:{{ s.w }}"></div></div>
+                <span style="font-family:'JetBrains Mono',monospace;font-size:12px;text-align:right">{{ s.v }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- row 3 pharmacy & lab -->
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:clamp(36px,6vw,80px)">
+      <div style="flex:1 1 360px;min-width:0">
+        <p style="margin:0;font-size:14px;font-weight:600;color:#0B7C78">{{ t.sc.r3.kicker }}</p>
+        <h3 style="margin:12px 0 0;font-size:clamp(28px,3.4vw,40px);line-height:1.1;letter-spacing:-0.03em;font-weight:600;text-wrap:balance">{{ t.sc.r3.title }}</h3>
+        <p style="margin:16px 0 0;font-size:17px;line-height:1.6;color:#4A5869;max-width:460px">{{ t.sc.r3.body }}</p>
+        <ul style="margin:24px 0 0;padding:0;list-style:none;display:grid;gap:12px">
+          <sc-for list="{{ t.sc.r3.points }}" as="pt" hint-placeholder-count="3"><li style="display:flex;gap:12px;align-items:baseline;font-size:16px;color:#0A1628"><span style="flex:none;width:7px;height:7px;border-radius:50%;background:#0E9F9A;transform:translateY(-2px)"></span>{{ pt }}</li></sc-for>
+        </ul>
+      </div>
+      <div role="img" aria-label="{{ t.alt.pharmacy }}" style="flex:1.3 1 440px;min-width:0;border-radius:24px;background:linear-gradient(160deg,#E6F4F2,#F3F6F7);padding:clamp(16px,3vw,36px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;font-size:13px">
+        <div style="background:#fff;border:1px solid #DCE3E8;border-radius:14px;padding:16px;box-shadow:0 20px 40px -28px rgba(10,22,40,.35)">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:600">Pharmacy stock</span><span style="font-size:11px;padding:3px 8px;border-radius:999px;background:#FDF0E2;color:#8A4B0F">2 low</span></div>
+          <div style="margin-top:12px;display:grid;gap:12px">
+            <sc-for list="{{ mock.stock }}" as="s" hint-placeholder-count="4">
+              <div><div style="display:flex;justify-content:space-between;gap:8px"><span>{{ s.name }}</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#4A5869">{{ s.qty }}</span></div>
+              <div style="height:5px;border-radius:5px;background:#EEF2F4;margin-top:6px"><div style="height:5px;border-radius:5px;width:{{ s.w }};background:{{ s.c }}"></div></div></div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="background:#fff;border:1px solid #DCE3E8;border-radius:14px;padding:16px;box-shadow:0 20px 40px -28px rgba(10,22,40,.35)">
+          <span style="font-weight:600">Laboratory orders</span>
+          <div style="margin-top:8px">
+            <sc-for list="{{ mock.lab }}" as="l" hint-placeholder-count="4">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #F0F3F5">
+                <div><div style="font-weight:500">{{ l.test }}</div><div style="color:#6B7785;font-size:12px;font-family:'JetBrains Mono',monospace">{{ l.id }}</div></div>
+                <span style="font-size:11px;padding:3px 8px;border-radius:999px;white-space:nowrap;background:{{ l.bg }};color:{{ l.fg }}">{{ l.status }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MULTI-SITE -->
+<section id="multisite" aria-labelledby="ms-h" style="padding:clamp(72px,10vw,128px) 0">
+  <div style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,4vw,40px);display:flex;flex-wrap:wrap;gap:clamp(40px,6vw,80px);align-items:center">
+    <div style="flex:1 1 380px;min-width:0">
+      <p style="margin:0;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#0B7C78">{{ t.ms.label }}</p>
+      <h2 id="ms-h" style="margin:16px 0 0;font-size:clamp(32px,4.4vw,50px);line-height:1.06;letter-spacing:-0.035em;font-weight:600;text-wrap:balance">{{ t.ms.title }}</h2>
+      <p style="margin:18px 0 0;font-size:17px;line-height:1.6;color:#4A5869;max-width:480px">{{ t.ms.body }}</p>
+      <ul style="margin:28px 0 0;padding:0;list-style:none;border-top:1px solid #E3E8EC">
+        <sc-for list="{{ t.ms.points }}" as="pt" hint-placeholder-count="5"><li style="display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #E3E8EC;font-size:16px;font-weight:500"><span>{{ pt }}</span><span aria-hidden="true" style="color:#0E9F9A">●</span></li></sc-for>
+      </ul>
+    </div>
+    <div role="img" aria-label="{{ t.alt.tree }}" style="flex:1 1 440px;min-width:0;background:#fff;border:1px solid #E3E8EC;border-radius:24px;padding:clamp(20px,4vw,40px);box-shadow:0 24px 60px -40px rgba(10,22,40,.3)">
+      <p style="margin:0 0 22px;font-size:15px;font-weight:600;color:#0A1628">{{ t.ms.sub }}</p>
+      <div style="background:#0B1D33;color:#fff;border-radius:16px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div><div style="font:500 11px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#5ED6CF">{{ t.ms.org }}</div><div style="font-size:17px;font-weight:600;margin-top:4px">{{ t.ms.orgSub }}</div></div>
+        <span style="font-size:12px;padding:5px 10px;border-radius:999px;background:rgba(94,214,207,.16);color:#9FE8E2">{{ t.ms.consolidated }}</span>
+      </div>
+      <div style="margin-left:24px;border-left:2px solid #D3E6E4;padding-top:14px;display:grid;gap:14px">
+        <sc-for list="{{ t.ms.facilities }}" as="f" hint-placeholder-count="3">
+          <div style="display:flex;align-items:center">
+            <span style="width:24px;height:2px;background:#D3E6E4;flex:none"></span>
+            <div style="flex:1;min-width:0;border:1px solid #E3E8EC;border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#FAFBFB">
+              <div><div style="font-weight:600;font-size:15px">{{ f.name }}</div><div style="color:#6B7785;font-size:13px;margin-top:2px">{{ f.meta }}</div></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <sc-for list="{{ f.tags }}" as="tg" hint-placeholder-count="2"><span style="font-size:12px;padding:4px 9px;border-radius:999px;background:#E4F4F2;color:#0B6E6A">{{ tg }}</span></sc-for>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI -->
+<section id="ai" aria-labelledby="ai-h" style="background:#0A1628;color:#fff;padding:clamp(80px,11vw,140px) 0;position:relative;overflow:hidden">
+  <div aria-hidden="true" style="position:absolute;inset:-30% -10% auto auto;width:720px;height:720px;border-radius:50%;background:radial-gradient(closest-side,rgba(94,214,207,.16),rgba(94,214,207,0))"></div>
+  <div style="position:relative;max-width:1200px;margin:0 auto;padding:0 clamp(20px,4vw,40px)">
+    <div style="display:flex;flex-wrap:wrap;gap:clamp(40px,6vw,80px);align-items:center">
+      <div style="flex:1 1 400px;min-width:0">
+        <p style="margin:0;display:inline-flex;padding:6px 12px;border-radius:999px;border:1px solid rgba(94,214,207,.35);font:500 12px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#7FE0D9">{{ t.ai.label }}</p>
+        <h2 id="ai-h" style="margin:20px 0 0;font-size:clamp(34px,5vw,60px);line-height:1.03;letter-spacing:-0.04em;font-weight:600;text-wrap:balance">{{ t.ai.title }}</h2>
+        <p style="margin:20px 0 0;font-size:18px;line-height:1.6;color:#B5C3D2;max-width:500px">{{ t.ai.body }}</p>
+      </div>
+      <div role="img" aria-label="{{ t.alt.ai }}" style="flex:1 1 400px;min-width:0;border-radius:20px;background:#102540;border:1px solid #1E3A5C;padding:20px;font-size:13px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:8px;font-weight:600"><span style="width:8px;height:8px;border-radius:50%;background:#5ED6CF"></span>RIVO Assistant</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#7F93A8">referral_letter.pdf</span></div>
+        <div style="margin-top:16px;display:grid;gap:8px">
+          <sc-for list="{{ mock.extract }}" as="x" hint-placeholder-count="4">
+            <div style="display:grid;grid-template-columns:130px 1fr;gap:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)"><span style="color:#7F93A8">{{ x.k }}</span><span style="color:#E8EEF4">{{ x.v }}</span></div>
+          </sc-for>
+        </div>
+        <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <span style="color:#7F93A8;font-size:12px">{{ t.ai.review }}</span>
+          <div style="display:flex;gap:8px"><span style="padding:7px 12px;border-radius:8px;border:1px solid #2A4868;color:#C9D6E2">{{ t.ai.edit }}</span><span style="padding:7px 12px;border-radius:8px;background:#5ED6CF;color:#0A1628;font-weight:600">{{ t.ai.confirm }}</span></div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:clamp(56px,7vw,88px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1px;background:#1E3A5C;border:1px solid #1E3A5C;border-radius:20px;overflow:hidden">
+      <sc-for list="{{ t.ai.caps }}" as="c" hint-placeholder-count="6">
+        <div style="background:#0A1628;padding:28px;transition:background .2s" style-hover="background:#0F2139">
+          <div style="font:500 12px 'JetBrains Mono',monospace;color:#5ED6CF">{{ c.n }}</div>
+          <h3 style="margin:14px 0 0;font-size:18px;font-weight:600">{{ c.title }}</h3>
+          <p style="margin:8px 0 0;font-size:15px;line-height:1.55;color:#9FB0C2">{{ c.text }}</p>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin:28px 0 0;max-width:760px;font-size:14px;line-height:1.6;color:#8EA0B4">{{ t.ai.note }}</p>
+  </div>
+</section>
+
+<!-- MODULES -->
+<section id="platform" aria-labelledby="mod-h" style="padding:clamp(72px,10vw,128px) 0">
+  <div style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,4vw,40px)">
+    <div style="max-width:760px">
+      <p style="margin:0;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#0B7C78">{{ t.mod.label }}</p>
+      <h2 id="mod-h" style="margin:16px 0 0;font-size:clamp(32px,4.6vw,54px);line-height:1.05;letter-spacing:-0.035em;font-weight:600;text-wrap:balance">{{ t.mod.title }}</h2>
+      <p style="margin:18px 0 0;font-size:17px;line-height:1.6;color:#4A5869;max-width:560px">{{ t.mod.sub }}</p>
+    </div>
+    <ul style="margin:48px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px">
+      <sc-for list="{{ t.mod.items }}" as="m" hint-placeholder-count="12">
+        <li style="background:#fff;border:1px solid #E3E8EC;border-radius:16px;padding:20px;display:flex;align-items:center;gap:16px;transition:border-color .2s,box-shadow .2s,transform .2s" style-hover="border-color:#9ED8D2;box-shadow:0 12px 30px -20px rgba(10,22,40,.3);transform:translateY(-2px)">
+          <span style="flex:none;width:44px;height:44px;border-radius:12px;background:#0B1D33;color:#5ED6CF;display:grid;place-items:center;font:500 13px 'JetBrains Mono',monospace">{{ m.n }}</span>
+          <div style="min-width:0"><div style="font-size:16px;font-weight:600">{{ m.title }}</div><div style="font-size:14px;color:#5B6878;margin-top:2px">{{ m.text }}</div></div>
+        </li>
+      </sc-for>
+    </ul>
+  </div>
+</section>
+
+<!-- TECHNOLOGY -->
+<section aria-labelledby="tech-h" style="background:#fff;border-top:1px solid #E3E8EC;border-bottom:1px solid #E3E8EC;padding:clamp(72px,10vw,128px) 0">
+  <div style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,4vw,40px);display:flex;flex-wrap:wrap;gap:clamp(40px,6vw,80px)">
+    <div style="flex:1 1 320px;min-width:0">
+      <p style="margin:0;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#0B7C78">{{ t.tech.label }}</p>
+      <h2 id="tech-h" style="margin:16px 0 0;font-size:clamp(32px,4.2vw,48px);line-height:1.06;letter-spacing:-0.035em;font-weight:600;text-wrap:balance">{{ t.tech.title }}</h2>
+      <p style="margin:18px 0 0;font-size:17px;line-height:1.6;color:#4A5869;max-width:420px">{{ t.tech.sub }}</p>
+    </div>
+    <dl style="flex:1.6 1 480px;min-width:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));column-gap:40px">
+      <sc-for list="{{ t.tech.items }}" as="i" hint-placeholder-count="7">
+        <div style="padding:22px 0;border-top:1px solid #E3E8EC">
+          <dt style="font-size:17px;font-weight:600;display:flex;align-items:center;gap:10px"><span style="width:8px;height:8px;border-radius:2px;background:#0E9F9A"></span>{{ i.title }}</dt>
+          <dd style="margin:8px 0 0 18px;font-size:15px;line-height:1.5;color:#5B6878">{{ i.text }}</dd>
+        </div>
+      </sc-for>
+    </dl>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" aria-labelledby="ab-h" style="padding:clamp(72px,10vw,128px) 0">
+  <div style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,4vw,40px)">
+    <p style="margin:0;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#0B7C78">{{ t.about.label }}</p>
+    <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:clamp(24px,5vw,72px);align-items:flex-start">
+      <h2 id="ab-h" style="flex:1 1 380px;margin:0;font-size:clamp(32px,4.6vw,54px);line-height:1.05;letter-spacing:-0.035em;font-weight:600;text-wrap:balance">{{ t.about.title }}</h2>
+      <div style="flex:1 1 380px;min-width:0">
+        <p style="margin:0;font-size:19px;line-height:1.6;color:#2B3A4C">{{ t.about.body }}</p>
+        <p style="margin:16px 0 0;font-size:17px;line-height:1.6;color:#5B6878">{{ t.about.body2 }}</p>
+      </div>
+    </div>
+    <div style="margin-top:56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px">
+      <sc-for list="{{ t.about.points }}" as="p" hint-placeholder-count="3">
+        <div style="border-radius:20px;background:#EAF3F2;padding:28px;min-height:170px;display:flex;flex-direction:column;justify-content:space-between;gap:24px">
+          <span style="font:500 12px 'JetBrains Mono',monospace;color:#0B6E6A">{{ p.n }}</span>
+          <span style="font-size:20px;line-height:1.3;font-weight:600;letter-spacing:-.01em;color:#0A1628">{{ p.text }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<!-- GASYCODER -->
+<section aria-labelledby="gc-h" style="padding:0 0 clamp(72px,10vw,128px)">
+  <div style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,4vw,40px)">
+    <div style="border:1px solid #E3E8EC;background:#fff;border-radius:20px;padding:clamp(24px,4vw,36px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px">
+      <div style="max-width:680px">
+        <h2 id="gc-h" style="margin:0;font-size:20px;font-weight:600;letter-spacing:-.01em">{{ t.gc.title }}</h2>
+        <p style="margin:8px 0 0;font-size:16px;line-height:1.6;color:#5B6878">{{ t.gc.body }}</p>
+      </div>
+      <a href="https://gasycoder.com" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px;border-radius:999px;border:1px solid #CFD8DE;color:#0A1628;font-size:15px;font-weight:500;transition:border-color .15s" style-hover="border-color:#0A1628;color:#0A1628">{{ t.gc.cta }} <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section aria-labelledby="cta-h" style="padding:0 clamp(12px,3vw,40px) clamp(48px,6vw,72px)">
+  <div style="max-width:1280px;margin:0 auto;border-radius:32px;background:radial-gradient(800px 400px at 85% 0%, #14385A 0%, #0A1628 60%);color:#fff;padding:clamp(56px,9vw,112px) clamp(24px,6vw,80px);text-align:center;display:flex;flex-direction:column;align-items:center">
+    <h2 id="cta-h" style="margin:0;max-width:18ch;font-size:clamp(34px,5.2vw,64px);line-height:1.03;letter-spacing:-0.04em;font-weight:600;text-wrap:balance">{{ t.cta.title }}</h2>
+    <p style="margin:20px 0 0;max-width:540px;font-size:18px;line-height:1.6;color:#B5C3D2">{{ t.cta.sub }}</p>
+    <div style="margin-top:36px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px">
+      <a href="{{ demoHref }}" style="display:inline-flex;align-items:center;height:52px;padding:0 26px;border-radius:999px;background:#5ED6CF;color:#0A1628;font-size:16px;font-weight:600;transition:background .15s,transform .15s" style-hover="background:#86E3DD;color:#0A1628;transform:translateY(-1px)">{{ t.cta.cta1 }}</a>
+      <a href="https://project.rivo.mg" style="display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 24px;border-radius:999px;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:16px;font-weight:500;transition:border-color .15s" style-hover="border-color:#fff;color:#fff">{{ t.cta.cta2 }} <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- FOOTER -->
+<footer style="border-top:1px solid #E3E8EC;padding:56px 0 32px">
+  <div style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,4vw,40px)">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:36px">
+      <div>
+        <img src="assets/rivo-logo.png" alt="RIVO — Healthcare in sync" width="160" height="58" style="display:block;height:52px;width:auto">
+        <p style="margin:12px 0 0;font-size:14px;color:#5B6878">{{ t.foot.tagline }}</p>
+      </div>
+      <nav aria-label="Footer">
+        <h3 style="margin:0;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8A96A3">{{ t.foot.nav }}</h3>
+        <ul style="margin:14px 0 0;padding:0;list-style:none;display:grid;gap:10px">
+          <sc-for list="{{ t.foot.links }}" as="l" hint-placeholder-count="6"><li><a href="{{ l.href }}" style="font-size:15px;color:#2B3A4C" style-hover="color:#0B7C78">{{ l.label }}</a></li></sc-for>
+        </ul>
+      </nav>
+      <div>
+        <h3 style="margin:0;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8A96A3">{{ t.foot.app }}</h3>
+        <a href="https://project.rivo.mg" style="display:block;margin-top:14px;font-size:15px;color:#2B3A4C" style-hover="color:#0B7C78">project.rivo.mg</a>
+        <h3 style="margin:28px 0 0;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8A96A3">{{ t.foot.company }}</h3>
+        <a href="https://gasycoder.com" target="_blank" rel="noopener" style="display:block;margin-top:14px;font-size:15px;color:#2B3A4C" style-hover="color:#0B7C78">GasyCoder</a>
+      </div>
+      <div>
+        <h3 style="margin:0;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8A96A3">{{ t.foot.contact }}</h3>
+        <a href="mailto:contact@rivo.mg" style="display:block;margin-top:14px;font-size:15px;color:#2B3A4C" style-hover="color:#0B7C78">contact@rivo.mg</a>
+      </div>
+    </div>
+    <div style="margin-top:48px;padding-top:24px;border-top:1px solid #E3E8EC;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:#6B7785">
+      <span>© {{ year }} RIVO. {{ t.foot.rights }}</span>
+      <span>{{ t.foot.built }}</span>
+    </div>
+  </div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;lang&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;en&quot;,&quot;fr&quot;],&quot;default&quot;:&quot;en&quot;,&quot;tsType&quot;:&quot;'en' | 'fr'&quot;},&quot;demoEmail&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;contact@rivo.mg&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+const NAV = (l) => [
+  { label: l[0], href: '#product' }, { label: l[1], href: '#solutions' }, { label: l[2], href: '#ai' },
+  { label: l[3], href: '#platform' }, { label: l[4], href: '#about' }
+];
+const n = (arr) => arr.map((x, i) => ({ n: String(i + 1).padStart(2, '0'), ...x }));
+
+const EN = {
+  skip: 'Skip to content', langLabel: 'Language',
+  nav: { links: NAV(['Product', 'Solutions', 'AI', 'Platform', 'About']), open: 'Open RIVO', demo: 'Request a Demo', menu: 'Open menu', close: 'Close menu' },
+  hero: { eyebrow: 'Healthcare operations, connected.', title: 'One platform to run modern healthcare operations.', sub: 'RIVO connects clinical, administrative, financial and operational workflows in one modular healthcare management platform.', cta1: 'Request a Demo', cta2: 'Explore the Platform', already: 'Already using RIVO?', open: 'Open RIVO' },
+  ov: { label: 'Product overview', lead: 'RIVO brings clinical, administrative, financial and operational workflows together in one modular healthcare management platform.', rest: 'One system for the teams that deliver care and the teams that keep the organization running.',
+    pillars: n([{ title: 'Clinical', text: 'Patient records, consultations and care.' }, { title: 'Administrative', text: 'Reception, billing and daily processes.' }, { title: 'Financial', text: 'Revenue, payments and reporting.' }, { title: 'Operational', text: 'Stock, logistics, beds and rooms.' }]) },
+  cap: { label: 'Capabilities', title: 'One platform. Every healthcare operation.', sub: 'Each area of the organization works in the same platform, on the same data.',
+    cards: n([{ title: 'Clinical Operations', text: 'Patient records, consultations and care workflows.' }, { title: 'Administration', text: 'Reception, billing and operational processes.' }, { title: 'Pharmacy & Laboratory', text: 'Connected clinical support services and inventory.' }, { title: 'Finance & Reporting', text: 'Financial visibility and operational reporting.' }, { title: 'Multi-site Management', text: 'Manage multiple healthcare facilities from one platform.' }]) },
+  sc: { label: 'Inside RIVO', title: 'Designed for the people who run care every day.',
+    r1: { kicker: 'Patient & Clinical Management', title: 'Keep the patient journey connected.', body: 'From reception check-in to consultation, prescriptions and lab results, each step is recorded in one patient file that the right teams can access.', points: ['Unified patient records', 'Consultations and care notes', 'Prescriptions and lab orders linked to each visit'] },
+    r2: { kicker: 'Operations & Finance', title: 'Understand what is happening across your organization.', body: 'Billing, payments and operational activity flow into live dashboards, so administrators see what is happening without assembling spreadsheets.', points: ['Billing and payment tracking', 'Revenue by service and facility', 'Operational reporting'] },
+    r3: { kicker: 'Pharmacy & Laboratory', title: 'Connect clinical and operational workflows.', body: 'Prescriptions reach the pharmacy and lab orders reach the laboratory directly, with stock levels and results tracked in the same system.', points: ['Dispensing linked to prescriptions', 'Stock levels and expiry alerts', 'Lab orders and result tracking'] } },
+  ms: { label: 'Multi-site', title: 'Built for multi-site healthcare organizations.', body: 'RIVO allows organizations to operate multiple healthcare facilities while maintaining centralized visibility and site-specific operations.', sub: 'Run multiple facilities without losing visibility.',
+    points: ['Centralized administration', 'Site-specific workflows', 'Consolidated reporting', 'Controlled access', 'Shared operational standards'],
+    org: 'Organization', orgSub: 'Centralized administration', consolidated: 'Consolidated reporting',
+    facilities: [{ name: 'Facility A', meta: 'Outpatient · Pharmacy · Laboratory', tags: ['Own workflows', 'Site access'] }, { name: 'Facility B', meta: 'Inpatient · Beds & Rooms', tags: ['Own workflows', 'Site access'] }, { name: 'Facility C', meta: 'Outpatient · Reception', tags: ['Own workflows', 'Site access'] }] },
+  ai: { label: 'Human-centered AI', title: 'AI built into healthcare workflows.', body: 'RIVO integrates AI assistance into operational workflows to help teams work more efficiently with information, documents and repetitive processes.',
+    review: 'Extracted fields are reviewed before saving.', edit: 'Edit', confirm: 'Confirm',
+    caps: n([{ title: 'Information retrieval', text: 'Find records, documents and answers across the platform faster.' }, { title: 'Document understanding', text: 'Read referral letters, reports and scanned forms.' }, { title: 'Structured data extraction', text: 'Turn documents into structured fields, ready for review.' }, { title: 'Workflow assistance', text: 'Prepare routine steps so teams can focus on their work.' }, { title: 'Operational insights', text: 'Surface trends in activity, stock and finance.' }, { title: 'Automation', text: 'Reduce repetitive administrative tasks.' }]),
+    note: 'RIVO AI provides operational assistance and decision support. It does not diagnose patients or replace clinicians; healthcare professionals review information and make every clinical decision.' },
+  mod: { label: 'Modular platform', title: 'Start with what you need. Expand when you are ready.', sub: 'Each module works on its own and connects to the others. Activate modules as your organization grows.',
+    items: n([{ title: 'Patients', text: 'Records and history' }, { title: 'Reception', text: 'Check-in and queues' }, { title: 'Medicine', text: 'Consultations and care' }, { title: 'Pharmacy', text: 'Dispensing and stock' }, { title: 'Laboratory', text: 'Orders and results' }, { title: 'Finance', text: 'Billing and payments' }, { title: 'Inventory', text: 'Supplies and stock levels' }, { title: 'Logistics', text: 'Procurement and transfers' }, { title: 'Beds & Rooms', text: 'Occupancy and admissions' }, { title: 'Reports', text: 'Dashboards and exports' }, { title: 'Administration', text: 'Users, roles and sites' }, { title: 'AI', text: 'Assisted workflows' }]) },
+  tech: { label: 'Technology & security', title: 'Designed for modern healthcare operations.', sub: 'The platform is built to control who sees what, keep a record of activity and grow with the organization.',
+    items: [{ title: 'Role-based access control', text: 'Permissions defined by role, team and site.' }, { title: 'Modular architecture', text: 'Independent modules on a shared data foundation.' }, { title: 'Auditability', text: 'Key actions are traceable for accountability.' }, { title: 'Secure access', text: 'Authenticated access to the application.' }, { title: 'Multi-site architecture', text: 'One organization, many facilities, clear boundaries.' }, { title: 'Data-driven reporting', text: 'Reports built from live operational data.' }, { title: 'Modern web architecture', text: 'Runs in the browser, with no local installation.' }] },
+  about: { label: 'About RIVO', title: 'Built from real healthcare operations.', body: 'RIVO was created to simplify fragmented healthcare operations and connect clinical, administrative and financial workflows in one digital platform.', body2: 'RIVO is an independent HealthTech platform designed to support multiple healthcare organizations.',
+    points: n([{ text: 'Built in Madagascar' }, { text: 'Designed around real operational environments' }, { text: 'Focused on healthcare organizations and emerging markets' }]) },
+  gc: { title: 'Built by GasyCoder', body: 'RIVO is developed by GasyCoder, a software engineering initiative focused on business applications, digital transformation and AI integration.', cta: 'Visit GasyCoder' },
+  cta: { title: 'Ready to modernize your healthcare operations?', sub: 'Discover how RIVO can connect your clinical, administrative and operational workflows.', cta1: 'Request a Demo', cta2: 'Open RIVO' },
+  foot: { tagline: 'Healthcare Management Platform', nav: 'Navigation', app: 'Application', company: 'Company', contact: 'Contact', rights: 'All rights reserved.', built: 'Built in Madagascar.',
+    links: [{ label: 'Product', href: '#product' }, { label: 'Solutions', href: '#solutions' }, { label: 'AI', href: '#ai' }, { label: 'About', href: '#about' }, { label: 'Contact', href: 'mailto:contact@rivo.mg' }, { label: 'Open RIVO', href: 'https://project.rivo.mg' }] },
+  alt: { dashboard: 'RIVO operations dashboard showing daily patient activity, bed occupancy and reception queue', patient: 'RIVO patient record with care timeline', finance: 'RIVO finance dashboard with revenue by service', pharmacy: 'RIVO pharmacy stock and laboratory orders', tree: 'Organization with three facilities managed in RIVO', ai: 'RIVO Assistant extracting fields from a referral letter' }
+};
+
+const FR = {
+  skip: 'Aller au contenu', langLabel: 'Langue',
+  nav: { links: NAV(['Produit', 'Solutions', 'IA', 'Plateforme', 'À propos']), open: 'Ouvrir RIVO', demo: 'Demander une démo', menu: 'Ouvrir le menu', close: 'Fermer le menu' },
+  hero: { eyebrow: 'Les opérations de santé, connectées.', title: 'Une plateforme pour piloter les opérations de santé modernes.', sub: 'RIVO relie les flux cliniques, administratifs, financiers et opérationnels dans une plateforme modulaire de gestion de la santé.', cta1: 'Demander une démo', cta2: 'Découvrir la plateforme', already: 'Vous utilisez déjà RIVO ?', open: 'Ouvrir RIVO' },
+  ov: { label: 'Aperçu du produit', lead: 'RIVO réunit les flux cliniques, administratifs, financiers et opérationnels dans une plateforme modulaire de gestion de la santé.', rest: 'Un seul système pour les équipes qui soignent et celles qui font fonctionner l’établissement.',
+    pillars: n([{ title: 'Clinique', text: 'Dossiers patients, consultations et soins.' }, { title: 'Administratif', text: 'Accueil, facturation et processus quotidiens.' }, { title: 'Financier', text: 'Recettes, paiements et rapports.' }, { title: 'Opérationnel', text: 'Stocks, logistique, lits et chambres.' }]) },
+  cap: { label: 'Fonctionnalités', title: 'Une plateforme. Toutes les opérations de santé.', sub: 'Chaque service de l’organisation travaille sur la même plateforme, avec les mêmes données.',
+    cards: n([{ title: 'Opérations cliniques', text: 'Dossiers patients, consultations et parcours de soins.' }, { title: 'Administration', text: 'Accueil, facturation et processus opérationnels.' }, { title: 'Pharmacie & Laboratoire', text: 'Services cliniques de support et stocks connectés.' }, { title: 'Finance & Rapports', text: 'Visibilité financière et rapports opérationnels.' }, { title: 'Gestion multi-sites', text: 'Gérez plusieurs établissements depuis une seule plateforme.' }]) },
+  sc: { label: 'Au cœur de RIVO', title: 'Conçu pour celles et ceux qui font tourner les soins au quotidien.',
+    r1: { kicker: 'Gestion des patients & clinique', title: 'Un parcours patient connecté.', body: 'De l’accueil à la consultation, des prescriptions aux résultats d’analyses, chaque étape est enregistrée dans un dossier patient unique, accessible aux bonnes équipes.', points: ['Dossiers patients unifiés', 'Consultations et notes de soins', 'Prescriptions et analyses liées à chaque visite'] },
+    r2: { kicker: 'Opérations & Finance', title: 'Comprenez ce qui se passe dans toute votre organisation.', body: 'Facturation, paiements et activité alimentent des tableaux de bord en temps réel, sans assembler de tableurs.', points: ['Suivi de la facturation et des paiements', 'Recettes par service et par site', 'Rapports opérationnels'] },
+    r3: { kicker: 'Pharmacie & Laboratoire', title: 'Reliez les flux cliniques et opérationnels.', body: 'Les prescriptions arrivent directement à la pharmacie et les demandes d’analyses au laboratoire, avec stocks et résultats suivis dans le même système.', points: ['Dispensation liée aux prescriptions', 'Niveaux de stock et alertes de péremption', 'Demandes et suivi des résultats d’analyses'] } },
+  ms: { label: 'Multi-sites', title: 'Conçu pour les organisations de santé multi-sites.', body: 'RIVO permet d’exploiter plusieurs établissements de santé tout en conservant une visibilité centralisée et des opérations propres à chaque site.', sub: 'Gérez plusieurs établissements sans perdre en visibilité.',
+    points: ['Administration centralisée', 'Flux de travail par site', 'Rapports consolidés', 'Accès contrôlés', 'Standards opérationnels partagés'],
+    org: 'Organisation', orgSub: 'Administration centralisée', consolidated: 'Rapports consolidés',
+    facilities: [{ name: 'Établissement A', meta: 'Consultations · Pharmacie · Laboratoire', tags: ['Flux propres', 'Accès par site'] }, { name: 'Établissement B', meta: 'Hospitalisation · Lits & chambres', tags: ['Flux propres', 'Accès par site'] }, { name: 'Établissement C', meta: 'Consultations · Accueil', tags: ['Flux propres', 'Accès par site'] }] },
+  ai: { label: 'IA centrée sur l’humain', title: 'L’IA intégrée aux flux de travail de santé.', body: 'RIVO intègre l’assistance de l’IA dans les flux opérationnels pour aider les équipes à travailler plus efficacement avec l’information, les documents et les tâches répétitives.',
+    review: 'Les champs extraits sont vérifiés avant enregistrement.', edit: 'Modifier', confirm: 'Valider',
+    caps: n([{ title: 'Recherche d’information', text: 'Retrouvez plus vite dossiers, documents et réponses.' }, { title: 'Compréhension de documents', text: 'Lecture de lettres de liaison, comptes rendus et formulaires scannés.' }, { title: 'Extraction de données structurées', text: 'Transformez les documents en champs structurés, prêts à être vérifiés.' }, { title: 'Assistance aux flux de travail', text: 'Préparez les étapes routinières pour que les équipes se concentrent sur l’essentiel.' }, { title: 'Indicateurs opérationnels', text: 'Faites ressortir les tendances d’activité, de stock et de finance.' }, { title: 'Automatisation', text: 'Réduisez les tâches administratives répétitives.' }]),
+    note: 'L’IA de RIVO apporte une assistance opérationnelle et une aide à la décision. Elle ne pose pas de diagnostic et ne remplace pas les médecins ; les professionnels de santé vérifient l’information et prennent toutes les décisions cliniques.' },
+  mod: { label: 'Plateforme modulaire', title: 'Commencez par l’essentiel. Étendez quand vous êtes prêts.', sub: 'Chaque module fonctionne seul et se connecte aux autres. Activez les modules au rythme de votre organisation.',
+    items: n([{ title: 'Patients', text: 'Dossiers et historique' }, { title: 'Accueil', text: 'Enregistrement et files d’attente' }, { title: 'Médecine', text: 'Consultations et soins' }, { title: 'Pharmacie', text: 'Dispensation et stock' }, { title: 'Laboratoire', text: 'Demandes et résultats' }, { title: 'Finance', text: 'Facturation et paiements' }, { title: 'Inventaire', text: 'Fournitures et niveaux de stock' }, { title: 'Logistique', text: 'Achats et transferts' }, { title: 'Lits & Chambres', text: 'Occupation et admissions' }, { title: 'Rapports', text: 'Tableaux de bord et exports' }, { title: 'Administration', text: 'Utilisateurs, rôles et sites' }, { title: 'IA', text: 'Flux assistés' }]) },
+  tech: { label: 'Technologie & sécurité', title: 'Conçu pour les opérations de santé modernes.', sub: 'La plateforme contrôle qui voit quoi, garde une trace de l’activité et évolue avec l’organisation.',
+    items: [{ title: 'Contrôle d’accès par rôle', text: 'Permissions définies par rôle, équipe et site.' }, { title: 'Architecture modulaire', text: 'Modules indépendants sur une base de données commune.' }, { title: 'Traçabilité', text: 'Les actions clés sont traçables.' }, { title: 'Accès sécurisé', text: 'Accès authentifié à l’application.' }, { title: 'Architecture multi-sites', text: 'Une organisation, plusieurs établissements, des limites claires.' }, { title: 'Rapports basés sur les données', text: 'Rapports construits à partir des données opérationnelles.' }, { title: 'Architecture web moderne', text: 'Fonctionne dans le navigateur, sans installation locale.' }] },
+  about: { label: 'À propos de RIVO', title: 'Né des réalités opérationnelles de la santé.', body: 'RIVO a été créé pour simplifier des opérations de santé fragmentées et relier les flux cliniques, administratifs et financiers dans une plateforme numérique unique.', body2: 'RIVO est une plateforme HealthTech indépendante, conçue pour accompagner de multiples organisations de santé.',
+    points: n([{ text: 'Conçu à Madagascar' }, { text: 'Pensé à partir d’environnements opérationnels réels' }, { text: 'Dédié aux organisations de santé et aux marchés émergents' }]) },
+  gc: { title: 'Développé par GasyCoder', body: 'RIVO est développé par GasyCoder, une initiative d’ingénierie logicielle spécialisée dans les applications métier, la transformation numérique et l’intégration de l’IA.', cta: 'Visiter GasyCoder' },
+  cta: { title: 'Prêts à moderniser vos opérations de santé ?', sub: 'Découvrez comment RIVO peut relier vos flux cliniques, administratifs et opérationnels.', cta1: 'Demander une démo', cta2: 'Ouvrir RIVO' },
+  foot: { tagline: 'Plateforme de gestion de la santé', nav: 'Navigation', app: 'Application', company: 'Entreprise', contact: 'Contact', rights: 'Tous droits réservés.', built: 'Conçu à Madagascar.',
+    links: [{ label: 'Produit', href: '#product' }, { label: 'Solutions', href: '#solutions' }, { label: 'IA', href: '#ai' }, { label: 'À propos', href: '#about' }, { label: 'Contact', href: 'mailto:contact@rivo.mg' }, { label: 'Ouvrir RIVO', href: 'https://project.rivo.mg' }] },
+  alt: { dashboard: 'Tableau de bord RIVO : activité patients, occupation des lits et file d’accueil', patient: 'Dossier patient RIVO avec chronologie des soins', finance: 'Tableau de bord financier RIVO', pharmacy: 'Stock pharmacie et demandes de laboratoire dans RIVO', tree: 'Organisation avec trois établissements gérés dans RIVO', ai: 'Assistant RIVO extrayant les champs d’une lettre de liaison' }
+};
+
+const pill = { ok: ['#E4F4F2', '#0B6E6A'], wait: ['#FDF0E2', '#8A4B0F'], info: ['#E7EEF8', '#244B80'] };
+const MOCK = {
+  side: ['Patients', 'Reception', 'Consultations', 'Pharmacy', 'Laboratory', 'Finance', 'Inventory', 'Beds & Rooms', 'Reports'],
+  kpis: [{ label: 'Patients today', value: '128', note: '42 waiting' }, { label: 'Consultations', value: '64', note: '6 in progress' }, { label: 'Lab orders', value: '37', note: '11 pending' }, { label: 'Collected today', value: 'Ar 18.4M', note: '212 invoices' }],
+  bars: [22, 48, 76, 92, 84, 60, 44, 58, 70, 52, 34, 18].map((h, i) => ({ h: h + '%', c: i === 3 ? '#0E9F9A' : '#CDE9E6' })),
+  wards: [{ name: 'General medicine', v: '82%' }, { name: 'Maternity', v: '64%' }, { name: 'Pediatrics', v: '71%' }, { name: 'Surgery', v: '48%' }],
+  queue: [
+    { name: 'Noro Andrianjafy', ticket: 'A-041', service: 'General medicine', status: 'Waiting', s: 'wait' },
+    { name: 'Tiana Razafindrabe', ticket: 'A-040', service: 'Laboratory', status: 'In progress', s: 'info' },
+    { name: 'Fanja Rasoanaivo', ticket: 'A-039', service: 'Pharmacy', status: 'Completed', s: 'ok' }
+  ].map(q => ({ ...q, bg: pill[q.s][0], fg: pill[q.s][1] })),
+  timeline: [
+    { time: '08:12', title: 'Reception check-in', meta: 'Ticket A-032 · General medicine', c: '#9FB0C2' },
+    { time: '08:40', title: 'Consultation started', meta: 'General medicine · Room 3', c: '#0E9F9A' },
+    { time: '09:05', title: 'Lab order · Complete blood count', meta: 'Sent to Laboratory', c: '#3B6FB6' },
+    { time: '09:20', title: 'Prescription issued', meta: '3 items · Sent to Pharmacy', c: '#0E9F9A' },
+    { time: '10:02', title: 'Invoice created', meta: 'INV-24-11873 · Pending payment', c: '#D08A3E' }
+  ],
+  fin: [{ label: 'Revenue', value: 'Ar 412M' }, { label: 'Invoices', value: '4,862' }, { label: 'Outstanding', value: 'Ar 36M' }],
+  services: [{ label: 'Consultations', w: '88%', v: 'Ar 148M' }, { label: 'Laboratory', w: '62%', v: 'Ar 104M' }, { label: 'Pharmacy', w: '54%', v: 'Ar 91M' }, { label: 'Hospitalization', w: '30%', v: 'Ar 49M' }, { label: 'Imaging', w: '12%', v: 'Ar 20M' }],
+  stock: [{ name: 'Paracetamol 500 mg', qty: '2,400', w: '80%', c: '#0E9F9A' }, { name: 'Amoxicillin 500 mg', qty: '180', w: '14%', c: '#D08A3E' }, { name: 'ORS sachets', qty: '960', w: '56%', c: '#0E9F9A' }, { name: 'Artemether 20 mg', qty: '95', w: '9%', c: '#D08A3E' }],
+  lab: [
+    { test: 'Complete blood count', id: 'LAB-5521', status: 'Validated', s: 'ok' },
+    { test: 'Malaria RDT', id: 'LAB-5520', status: 'In analysis', s: 'info' },
+    { test: 'Blood glucose', id: 'LAB-5519', status: 'Sample pending', s: 'wait' },
+    { test: 'Urinalysis', id: 'LAB-5518', status: 'Validated', s: 'ok' }
+  ].map(l => ({ ...l, bg: pill[l.s][0], fg: pill[l.s][1] })),
+  extract: [{ k: 'Patient', v: 'Hery Rakotomalala' }, { k: 'Document date', v: '03 Oct 2026' }, { k: 'Referring facility', v: 'Facility B' }, { k: 'Reason for referral', v: 'Follow-up consultation' }]
+};
+
+class Component extends DCLogic {
+  state = { lang: null, menuOpen: false, w: typeof window !== 'undefined' ? window.innerWidth : 1280 };
+  componentDidMount() {
+    let saved = null;
+    try { saved = localStorage.getItem('rivo-lang'); } catch (e) {}
+    if (saved === 'en' || saved === 'fr') this.setState({ lang: saved });
+    this.onResize = () => this.setState({ w: window.innerWidth });
+    window.addEventListener('resize', this.onResize);
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this.onResize); }
+  setLang(l) {
+    this.setState({ lang: l });
+    try { localStorage.setItem('rivo-lang', l); } catch (e) {}
+  }
+  renderVals() {
+    const lang = this.state.lang || this.props.lang || 'en';
+    if (typeof document !== 'undefined') document.documentElement.lang = lang;
+    const t = lang === 'fr' ? FR : EN;
+    const wide = this.state.w >= 960;
+    const email = this.props.demoEmail || 'contact@rivo.mg';
+    const subject = lang === 'fr' ? 'Demande de démo RIVO' : 'RIVO demo request';
+    const on = ['#0A1628', '#fff'], off = ['transparent', '#5B6878'];
+    const en = lang === 'en' ? on : off, fr = lang === 'fr' ? on : off;
+    return {
+      t, mock: MOCK, wide, narrow: !wide,
+      showMobileMenu: !wide && this.state.menuOpen,
+      menuOpen: this.state.menuOpen,
+      menuLabel: this.state.menuOpen ? t.nav.close : t.nav.menu,
+      toggleMenu: () => this.setState(s => ({ menuOpen: !s.menuOpen })),
+      closeMenu: () => this.setState({ menuOpen: false }),
+      isEn: lang === 'en', isFr: lang === 'fr',
+      enBg: en[0], enFg: en[1], frBg: fr[0], frFg: fr[1],
+      setEn: () => this.setLang('en'), setFr: () => this.setLang('fr'),
+      demoHref: `mailto:${email}?subject=${encodeURIComponent(subject)}`,
+      year: new Date().getFullYear()
+    };
+  }
+}
+</script>
+</body>
+</html>
