@@ -9,6 +9,7 @@ import { AI } from '@/sections/AI'
 import { Platform } from '@/sections/Platform'
 import { About } from '@/sections/About'
 import { CallToAction } from '@/sections/CallToAction'
+import { ScrollToTop } from '@/components/ui/ScrollToTop'
 
 export default function App() {
   const { t } = useLanguage()
@@ -19,5 +20,6 @@ export default function App() {
       <Hero /><Product /><Showcase /><Multisite /><AI /><Platform /><About /><CallToAction />
     </main>
     <Footer />
+    <ScrollToTop />
   </>
 }

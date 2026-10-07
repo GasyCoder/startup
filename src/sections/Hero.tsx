@@ -8,7 +8,7 @@ export function Hero() {
   return <section id="top" aria-labelledby="hero-title" className="hero-surface pt-[clamp(56px,8vw,104px)]">
     <Container className="flex flex-col items-center text-center">
       <p className="eyebrow mb-5 flex items-center gap-2"><span aria-hidden="true" className="size-1.5 rounded-full bg-brand-500" />{t.hero.eyebrow}</p>
-      <h1 id="hero-title" className="max-w-[16ch] text-[clamp(40px,7.2vw,84px)] leading-[1.04] font-semibold tracking-[-0.045em] text-balance">{t.hero.title}</h1>
+      <h1 id="hero-title" tabIndex={-1} className="max-w-[16ch] text-[clamp(40px,7.2vw,84px)] leading-[1.04] font-semibold tracking-[-0.045em] text-balance focus:outline-none">{t.hero.title}</h1>
       <p className="mt-6 max-w-[650px] text-[clamp(17px,1.6vw,20px)] leading-relaxed text-body text-pretty">{t.hero.sub}</p>
       <div className="mt-9 flex flex-wrap justify-center gap-3">
         <ButtonLink href={demoHref(lang)} external>{t.hero.cta1} <span aria-hidden="true">↗</span></ButtonLink>
